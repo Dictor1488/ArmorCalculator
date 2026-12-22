@@ -11,6 +11,8 @@
   var lastData = null;
   var lastSize = null;
   var logicalHeight = MIN_HEIGHT;
+  var textRows = [];
+  var activeRows = 0;
   var pollTimer = null;
 
   function num(value, fallback) {
@@ -62,7 +64,7 @@
   }
 
   function resizeWindow(height) {
-    applyLogicalSize(height);
+    if (lastSize === null || height !== logicalHeight) applyLogicalSize(height);
     var scale = gameUiScale();
     var width = Math.ceil(WIDTH * scale);
     var physicalHeight = Math.ceil(logicalHeight * scale);
@@ -77,9 +79,11 @@
     callModelCommand('onResized', { width: width, height: physicalHeight, gameScale: scale });
   }
 
-  function clearSvg() {
-    if (!svg) return;
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
+  function trimRows(count) {
+    while (activeRows > count) {
+      activeRows--;
+      svg.removeChild(textRows[activeRows].node);
+    }
   }
 
   function enabledRows(data) {
@@ -94,29 +98,50 @@
     return rows;
   }
 
-  function appendText(value, y, fontSize, color) {
+  function createRow() {
     var text = document.createElementNS(NS, 'text');
     text.setAttribute('x', WIDTH / 2);
-    text.setAttribute('y', y);
-    text.setAttribute('fill', color || '#ffffff');
-    text.setAttribute('font-size', fontSize);
     text.setAttribute('font-family', 'Arial, sans-serif');
     text.setAttribute('font-weight', '700');
     text.setAttribute('text-anchor', 'middle');
     text.setAttribute('stroke', '#000000');
     text.setAttribute('stroke-width', '2');
     text.setAttribute('paint-order', 'stroke');
-    text.textContent = value;
-    svg.appendChild(text);
+    return { node: text, value: null, color: null, fontSize: null };
+  }
+
+  function updateRow(index, value, y, fontSize, color) {
+    var row = textRows[index];
+    if (!row) {
+      row = createRow();
+      textRows.push(row);
+    }
+    // Each slot has a fixed line index, so only font size changes its baseline.
+    if (row.fontSize !== fontSize) {
+      row.node.setAttribute('font-size', fontSize);
+      row.node.setAttribute('y', y);
+      row.fontSize = fontSize;
+    }
+    if (row.color !== color) {
+      row.node.setAttribute('fill', color);
+      row.color = color;
+    }
+    if (row.value !== value) {
+      row.node.textContent = value;
+      row.value = value;
+    }
+    if (index === activeRows) {
+      svg.appendChild(row.node);
+      activeRows++;
+    }
   }
 
   function draw(data) {
     if (!root || !svg) return;
-    clearSvg();
 
     var rows = enabledRows(data);
     if (!data || data.visible !== true || rows.length === 0) {
-      root.className = 'hidden';
+      if (root.className !== 'hidden') root.className = 'hidden';
       resizeWindow(MIN_HEIGHT);
       return;
     }
@@ -125,12 +150,13 @@
     var rowHeight = Math.ceil(fontSize + 4);
     var height = Math.max(MIN_HEIGHT, 4 + rows.length * rowHeight);
     resizeWindow(height);
-    root.className = '';
+    if (root.className === 'hidden') root.className = '';
+    trimRows(rows.length);
 
     var baseline = 2 + fontSize * 0.82;
     var color = data.color || '#ffffff';
     for (var i = 0; i < rows.length; i++) {
-      appendText(rows[i], baseline + i * rowHeight, fontSize, color);
+      updateRow(i, rows[i], baseline + i * rowHeight, fontSize, color);
     }
   }
 
