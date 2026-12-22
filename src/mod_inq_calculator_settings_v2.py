@@ -17,7 +17,7 @@ from inq_calculator_constants import ArmorLabelSettings, PenLabelSettings, Angle
 from inq_calculator_config import format_armor_pair, save_flat_config, get_config
 from inq_calculator_gui import gui_state
 
-MOD_VERSION = "2.0.1"
+MOD_VERSION = "2.1"
 mod_linkage = "inq_calculator_calculator"
 modDataVersion = 14
 _PREVIEW_REFRESHING = False
