@@ -11,7 +11,7 @@ from gui.impl.pub import ViewImpl, WindowImpl
 from skeletons.gui.impl import IGuiLoader
 from helpers import dependency
 
-from inq_calculator_config import get_config
+from inq_calculator_config import format_armor_pair, get_config
 
 LOG = logging.getLogger('[me.inq InqCalculator]')
 _WINDOW = None
@@ -274,7 +274,7 @@ class GuiState(object):
             'effPenEnabled': bool(cfg.get('eff_pen_label', {}).get('enabled', False) and body_details),
             'killEnabled': bool(cfg.get('kill_label', {}).get('enabled', False) and hit_body and kill_prob > 0),
             'gunEnabled': bool(cfg.get('gun_label', {}).get('enabled', False) and hit_gun),
-            'armorText': '%d/%d' % (avg_pen, armor_value),
+            'armorText': format_armor_pair(avg_pen, armor_value, cfg.get('armor_first', False)),
             'chanceText': '%d%%' % prob,
             'angleText': u'%d\N{DEGREE SIGN}' % hit_angle,
             'effPenText': '%d' % avg_pen,

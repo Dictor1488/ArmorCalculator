@@ -10,6 +10,7 @@ DEFAULT_CONFIG = {
     "eff_pen_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 16, "label_format": "{value}"},
     "kill_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 16, "label_format": "† {value}%"},
     "gun_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 16, "label_format": "GUN"},
+    "armor_first": False,
     "colorblind": False,
     "colors": {"green_chance": "6BF40D", "medium_chance": "FFFF00", "red_chance": "E90000", "colorblind_red": "A970FF"},
     "shadow": {"shadow_color": "000000", "shadow_alpha": 8, "shadow_length": 3, "shadow_strength": 7},
@@ -93,6 +94,7 @@ def save_flat_config(settings):
         "eff_pen_label": _flat_section(settings, "eff_pen_label", "eff_pen_label"),
         "kill_label": _flat_section(settings, "kill_label", "kill_label"),
         "gun_label": _flat_section(settings, "gun_label", "gun_label"),
+        "armor_first": bool(settings.get("armor_first", user_settings.get("armor_first", False))),
         "colorblind": bool(settings.get("colorblind", user_settings.get("colorblind", False))),
         "colors": DEFAULT_CONFIG["colors"].copy(),
         "shadow": DEFAULT_CONFIG["shadow"].copy(),
@@ -101,6 +103,11 @@ def save_flat_config(settings):
         json.dump(config, file, indent=4)
     user_settings = config
     return config
+
+
+def format_armor_pair(penetration, armor, armor_first, separator='/'):
+    first, second = (armor, penetration) if armor_first else (penetration, armor)
+    return '%d%s%d' % (first, separator, second)
 
 
 def get_config():
