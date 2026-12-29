@@ -97,7 +97,14 @@
   function createRow() {
     var text = document.createElement('div');
     text.className = 'armor-row';
-    return { node: text, value: null, color: null, fontSize: null };
+    // Keep the black edge independent of the small increase in glyph weight.
+    var outline = document.createElement('div');
+    var face = document.createElement('div');
+    outline.className = 'armor-outline';
+    face.className = 'armor-value';
+    text.appendChild(outline);
+    text.appendChild(face);
+    return { node: text, outline: outline, face: face, value: null, color: null, fontSize: null };
   }
 
   function updateRow(index, value, y, fontSize, color) {
@@ -114,11 +121,13 @@
       row.fontSize = fontSize;
     }
     if (row.color !== color) {
-      row.node.style.color = color;
+      row.face.style.color = color;
+      row.face.style.setProperty('text-stroke', '0.014em ' + color);
       row.color = color;
     }
     if (row.value !== value) {
-      row.node.textContent = value;
+      row.outline.textContent = value;
+      row.face.textContent = value;
       row.value = value;
     }
     if (index === activeRows) {

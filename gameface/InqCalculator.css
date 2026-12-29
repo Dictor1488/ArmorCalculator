@@ -45,7 +45,17 @@ html, body {
   white-space: nowrap;
   text-align: center;
   font-family: Warhelios, sans-serif;
-  font-weight: bold;
+  font-weight: normal;
+}
+.armor-outline, .armor-value {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+}
+.armor-outline {
+  color: #000000;
   text-stroke: 0.045em #000000;
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
 }
