@@ -274,7 +274,7 @@ class GuiState(object):
             'effPenEnabled': bool(cfg.get('eff_pen_label', {}).get('enabled', False) and body_details),
             'killEnabled': bool(cfg.get('kill_label', {}).get('enabled', False) and hit_body and kill_prob > 0),
             'gunEnabled': bool(cfg.get('gun_label', {}).get('enabled', False) and hit_gun),
-            'armorText': format_armor_pair(avg_pen, armor_value, cfg.get('armor_first', False)),
+            'armorText': format_armor_pair(avg_pen, armor_value),
             'chanceText': '%d%%' % prob,
             'angleText': u'%d\N{DEGREE SIGN}' % hit_angle,
             'effPenText': '%d' % avg_pen,

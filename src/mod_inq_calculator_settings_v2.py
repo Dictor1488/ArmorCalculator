@@ -31,8 +31,6 @@ TRANSLATIONS = {
         "display": "Main indicators",
         "armor": "Penetration and effective armor",
         "armor_tip": "Shows shell penetration and effective armor at the aiming point.",
-        "armor_first": "Show armor first",
-        "armor_first_tip": "Show armor / penetration (230 / 250) instead of penetration / armor (250 / 230).",
         "chance": "Penetration chance",
         "chance_tip": "Estimated penetration probability. Example: 85%. Shown only for an armor hit.",
         "angle": "Impact angle",
@@ -66,8 +64,6 @@ TRANSLATIONS = {
         "display": "Основні показники",
         "armor": "Пробиття та приведена броня",
         "armor_tip": "Показує пробиття снаряда та приведену броню в точці прицілювання.",
-        "armor_first": "Показувати броню першою",
-        "armor_first_tip": "Увімкнено — броня / пробиття (230 / 250). Вимкнено — пробиття / броня (250 / 230).",
         "chance": "Шанс пробиття",
         "chance_tip": "Розрахунковий шанс пробиття. Приклад: 85%. Показується лише за наявності влучання в броню.",
         "angle": "Кут влучання",
@@ -101,8 +97,6 @@ TRANSLATIONS = {
         "display": "Основные показатели",
         "armor": "Пробитие и приведённая броня",
         "armor_tip": "Показывает пробитие снаряда и приведённую броню в точке прицеливания.",
-        "armor_first": "Показывать броню первой",
-        "armor_first_tip": "Включено — броня / пробитие (230 / 250). Выключено — пробитие / броня (250 / 230).",
         "chance": "Шанс пробития",
         "chance_tip": "Расчётный шанс пробития. Пример: 85%. Показывается только при попадании в броню.",
         "angle": "Угол попадания",
@@ -165,7 +159,6 @@ def _preview_settings():
     values['armor_label_x_offset'] = cfg.get('armor_label', {}).get('x_offset', 0)
     values['armor_label_y_offset'] = cfg.get('armor_label', {}).get('y_offset', 35)
     values['angle_label_display_threshold'] = cfg.get('angle_label', {}).get('display_threshold', 65)
-    values['armor_first'] = bool(cfg.get('armor_first', False))
     values['colorblind'] = bool(cfg.get('colorblind', False))
     return values
 
@@ -182,7 +175,7 @@ def _preview_label(settings):
     # Empty/NBSP lines were collapsed by Aslain and moved the settings below.
     rows = []
     if settings.get('armor_label_enabled', True):
-        rows.append(format_armor_pair(250, 230, settings.get('armor_first', False), u' / '))
+        rows.append(format_armor_pair(250, 230, u' / '))
     if settings.get('pen_label_enabled', False):
         rows.append(u'85%')
     if settings.get('angle_label_enabled', False):
@@ -267,7 +260,6 @@ def _template(preview_settings=None):
             templates.createLabel(t["display"]),
             templates.createLabel(t["display_note"]),
             templates.createCheckbox(t["armor"], "armor_label_enabled", current.get("armor_label_enabled", ArmorLabelSettings.ENABLED), tooltip=t["armor_tip"]),
-            templates.createCheckbox(t["armor_first"], "armor_first", current.get("armor_first", bool(cfg.get("armor_first", False))), tooltip=t["armor_first_tip"]),
             templates.createCheckbox(t["chance"], "pen_label_enabled", current.get("pen_label_enabled", PenLabelSettings.ENABLED), tooltip=t["chance_tip"]),
             _section_divider(),
             templates.createLabel(t["extra"]),
