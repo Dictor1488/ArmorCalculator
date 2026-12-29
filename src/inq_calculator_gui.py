@@ -122,8 +122,8 @@ def _position_window(surface_width=220, surface_height=28, game_scale=1.0):
     main = cfg.get('armor_label', {})
     x_offset = _safe_int(main.get('x_offset', 0), 0)
     y_offset = _safe_int(main.get('y_offset', 35), 35)
-    font_size = max(10, _safe_int(main.get('font_size', 16), 16))
-    first_row_center = 4.0 + font_size * 0.575
+    font_size = max(10, _safe_int(main.get('font_size', 18), 18))
+    first_row_center = 4.0 + font_size * 0.5
     try:
         screen_w, screen_h = GUI.screenResolution()
     except Exception:
@@ -281,7 +281,7 @@ class GuiState(object):
             'killText': u'\N{DAGGER} %d%%' % kill_prob,
             'gunText': 'GUN',
             'color': '#' + color,
-            'fontSize': max(10, _safe_int(cfg.get('armor_label', {}).get('font_size', 16), 16))
+            'fontSize': max(10, _safe_int(cfg.get('armor_label', {}).get('font_size', 18), 18))
         }
         self.visible = True
         _push(payload)

@@ -3,10 +3,9 @@
 
   var WIDTH = 220;
   var MIN_HEIGHT = 24;
-  var NS = 'http://www.w3.org/2000/svg';
   var root = document.getElementById('armor-root');
   var holder = document.getElementById('armor-holder');
-  var svg = document.getElementById('armor-hud');
+  var hud = document.getElementById('armor-hud');
   var lastPayload = null;
   var lastData = null;
   var lastSize = null;
@@ -54,12 +53,9 @@
       holder.style.width = WIDTH + 'px';
       holder.style.height = logicalHeight + 'px';
     }
-    if (svg) {
-      svg.setAttribute('width', WIDTH);
-      svg.setAttribute('height', logicalHeight);
-      svg.setAttribute('viewBox', '0 0 ' + WIDTH + ' ' + logicalHeight);
-      svg.style.width = WIDTH + 'px';
-      svg.style.height = logicalHeight + 'px';
+    if (hud) {
+      hud.style.width = WIDTH + 'px';
+      hud.style.height = logicalHeight + 'px';
     }
   }
 
@@ -82,7 +78,7 @@
   function trimRows(count) {
     while (activeRows > count) {
       activeRows--;
-      svg.removeChild(textRows[activeRows].node);
+      hud.removeChild(textRows[activeRows].node);
     }
   }
 
@@ -99,14 +95,8 @@
   }
 
   function createRow() {
-    var text = document.createElementNS(NS, 'text');
-    text.setAttribute('x', WIDTH / 2);
-    text.setAttribute('font-family', 'Arial, sans-serif');
-    text.setAttribute('font-weight', '700');
-    text.setAttribute('text-anchor', 'middle');
-    text.setAttribute('stroke', '#000000');
-    text.setAttribute('stroke-width', '2');
-    text.setAttribute('paint-order', 'stroke');
+    var text = document.createElement('div');
+    text.className = 'armor-row';
     return { node: text, value: null, color: null, fontSize: null };
   }
 
@@ -116,14 +106,15 @@
       row = createRow();
       textRows.push(row);
     }
-    // Each slot has a fixed line index, so only font size changes its baseline.
+    // Each slot has a fixed line index, so only font size changes its position.
     if (row.fontSize !== fontSize) {
-      row.node.setAttribute('font-size', fontSize);
-      row.node.setAttribute('y', y);
+      row.node.style.fontSize = fontSize + 'px';
+      row.node.style.lineHeight = (fontSize + 4) + 'px';
+      row.node.style.top = y + 'px';
       row.fontSize = fontSize;
     }
     if (row.color !== color) {
-      row.node.setAttribute('fill', color);
+      row.node.style.color = color;
       row.color = color;
     }
     if (row.value !== value) {
@@ -131,13 +122,13 @@
       row.value = value;
     }
     if (index === activeRows) {
-      svg.appendChild(row.node);
+      hud.appendChild(row.node);
       activeRows++;
     }
   }
 
   function draw(data) {
-    if (!root || !svg) return;
+    if (!root || !hud) return;
 
     var rows = enabledRows(data);
     if (!data || data.visible !== true || rows.length === 0) {
@@ -146,17 +137,16 @@
       return;
     }
 
-    var fontSize = Math.max(10, num(data.fontSize, 16));
+    var fontSize = Math.max(10, num(data.fontSize, 18));
     var rowHeight = Math.ceil(fontSize + 4);
     var height = Math.max(MIN_HEIGHT, 4 + rows.length * rowHeight);
     resizeWindow(height);
     if (root.className === 'hidden') root.className = '';
     trimRows(rows.length);
 
-    var baseline = 2 + fontSize * 0.82;
     var color = data.color || '#ffffff';
     for (var i = 0; i < rows.length; i++) {
-      updateRow(i, rows[i], baseline + i * rowHeight, fontSize, color);
+      updateRow(i, rows[i], 2 + i * rowHeight, fontSize, color);
     }
   }
 

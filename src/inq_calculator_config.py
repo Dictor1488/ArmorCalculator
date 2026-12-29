@@ -4,16 +4,16 @@ import os
 
 
 DEFAULT_CONFIG = {
-    "armor_label": {"enabled": True, "x_offset": 0, "y_offset": 35, "font_size": 16, "label_format": "{penetration}/{value}"},
-    "pen_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 16, "label_format": "{value}%"},
-    "angle_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 16, "label_format": "{value}°", "display_threshold": 65},
-    "eff_pen_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 16, "label_format": "{value}"},
-    "kill_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 16, "label_format": "† {value}%"},
-    "gun_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 16, "label_format": "GUN"},
+    "armor_label": {"enabled": True, "x_offset": 0, "y_offset": 35, "font_size": 18, "label_format": "{penetration}/{value}"},
+    "pen_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 18, "label_format": "{value}%"},
+    "angle_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 18, "label_format": "{value}°", "display_threshold": 65},
+    "eff_pen_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 18, "label_format": "{value}"},
+    "kill_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 18, "label_format": "† {value}%"},
+    "gun_label": {"enabled": False, "x_offset": 0, "y_offset": 0, "font_size": 18, "label_format": "GUN"},
     "armor_first": False,
     "colorblind": False,
     "colors": {"green_chance": "6BF40D", "medium_chance": "FFFF00", "red_chance": "E90000", "colorblind_red": "A970FF"},
-    "shadow": {"shadow_color": "000000", "shadow_alpha": 8, "shadow_length": 3, "shadow_strength": 7},
+    "shadow": {"shadow_color": "000000", "shadow_alpha": 90, "shadow_length": 0, "shadow_blur": 2, "shadow_strength": 2},
 }
 
 CONFIG_FOLDER = os.path.join("mods", "configs", "me.inq")

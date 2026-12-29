@@ -19,7 +19,7 @@ from inq_calculator_constants import ArmorLabelSettings, PenLabelSettings, Angle
 from inq_calculator_config import format_armor_pair, save_flat_config, get_config
 from inq_calculator_gui import gui_state
 
-MOD_VERSION = "2.1"
+MOD_VERSION = "2.2"
 mod_linkage = "inq_calculator_calculator"
 modDataVersion = 14
 _PREVIEW_REFRESHING = False
@@ -161,7 +161,7 @@ def _preview_settings():
     for name in ('armor_label', 'pen_label', 'angle_label', 'eff_pen_label',
                  'kill_label', 'gun_label'):
         values[name + '_enabled'] = bool(cfg.get(name, {}).get('enabled', False))
-    values['armor_label_font_size'] = cfg.get('armor_label', {}).get('font_size', 16)
+    values['armor_label_font_size'] = cfg.get('armor_label', {}).get('font_size', 18)
     values['armor_label_x_offset'] = cfg.get('armor_label', {}).get('x_offset', 0)
     values['armor_label_y_offset'] = cfg.get('armor_label', {}).get('y_offset', 35)
     values['angle_label_display_threshold'] = cfg.get('angle_label', {}).get('display_threshold', 65)
@@ -174,7 +174,7 @@ def _font_size(value):
     try:
         return max(10, min(30, int(round(float(value)))))
     except (TypeError, ValueError, OverflowError):
-        return 16
+        return 18
 
 
 def _preview_label(settings):
@@ -205,12 +205,12 @@ def _preview_label(settings):
     while len(rows) < 6:
         rows.append(u'\u3000')
 
-    font_size = _font_size(settings.get('armor_label_font_size', 16))
+    font_size = _font_size(settings.get('armor_label_font_size', 18))
 
     color = 'A970FF' if settings.get('colorblind', False) else '6BF40D'
     markup = (
         u'<font color="#9AA8B7" size="11"><b>INQ CALCULATOR • HUD</b></font><br><br>'
-        u'<p align="center"><font color="#%s" size="%d"><b>%s</b></font></p>'
+        u'<p align="center"><font face="Warhelios" color="#%s" size="%d">%s</font></p>'
     ) % (color, font_size, u'<br>'.join(rows))
     return templates.createLabel(markup, useHTML=True)
 
