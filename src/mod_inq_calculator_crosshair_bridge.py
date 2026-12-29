@@ -127,7 +127,12 @@ def _compute_default_armor(hit_point, direction, entity, shell, full_pen):
     hit_gun = False
     hit_angle_cos = 1.0
 
-    piercing_power = max(0.0, float(full_pen))
+    retention = 1.0
+    # A high roll can still reach the hull after the mean roll is spent.
+    try:
+        max_pen = float(full_pen) * float(_RESOLVER._computePiercingPowerRandomization(shell)[1]) / 100.0
+    except Exception:
+        max_pen = float(full_pen) * 1.25
     is_jet = False
     jet_start = None
     has_penetration_loss = _shell_has_penetration_loss(shell)
@@ -142,17 +147,6 @@ def _compute_default_armor(hit_point, direction, entity, shell, full_pen):
 
         hit_track, hit_gun = _collision_flags(item, hit_track, hit_gun)
 
-        if is_jet and jet_start is not None and jet_loss_by_dist > 0.0:
-            try:
-                jet_dist = float(item.dist) - float(jet_start)
-            except Exception:
-                jet_dist = 0.0
-            if jet_dist > 0.0 and piercing_power > 0.0:
-                loss_by_dist = max(0.0, 1.0 - jet_dist * jet_loss_by_dist)
-                lost_penetration = piercing_power * (1.0 - loss_by_dist)
-                total_armor += max(0.0, lost_penetration)
-                piercing_power *= loss_by_dist
-
         material = item.matInfo
         if material is None or material.armor is None:
             continue
@@ -160,6 +154,18 @@ def _compute_default_armor(hit_point, direction, entity, shell, full_pen):
         key = (item.compName, material.kind)
         if key in ignored:
             continue
+
+        if is_jet and jet_start is not None and jet_loss_by_dist > 0.0:
+            try:
+                jet_dist = float(item.dist) - float(jet_start)
+            except Exception:
+                jet_dist = 0.0
+            if jet_dist > 0.0:
+                # Express later layers in equivalent initial penetration.
+                retention *= max(0.0, 1.0 - jet_dist * jet_loss_by_dist)
+                if retention <= 0.0:
+                    total_armor = max_pen
+                    break
 
         angle_cos = item.hitAngleCos if material.useHitAngle else 1.0
 
@@ -173,20 +179,19 @@ def _compute_default_armor(hit_point, direction, entity, shell, full_pen):
             ricochet = True
             hit_angle_cos = angle_cos
             try:
-                if piercing_power > 0.0:
+                if full_pen > 0.0:
                     total_armor += _RESOLVER._computePenetrationArmor(shell, angle_cos, material)
             except Exception:
                 pass
             break
 
         penetration_armor = 0.0
-        if piercing_power > 0.0:
+        if full_pen > 0.0:
             try:
                 penetration_armor = float(_RESOLVER._computePenetrationArmor(shell, angle_cos, material))
             except Exception:
                 penetration_armor = 0.0
-            total_armor += penetration_armor
-            piercing_power -= penetration_armor
+            total_armor += penetration_armor / retention
 
         if material.vehicleDamageFactor:
             hit_body = True
@@ -196,7 +201,7 @@ def _compute_default_armor(hit_point, direction, entity, shell, full_pen):
         if material.collideOnceOnly:
             ignored.add(key)
 
-        if piercing_power <= 0.0:
+        if total_armor >= max_pen:
             break
 
         if has_penetration_loss:

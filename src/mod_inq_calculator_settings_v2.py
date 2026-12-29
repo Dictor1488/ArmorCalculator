@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import BigWorld
+
 # Prefer the Gameface Aslain menu, while retaining the legacy settings fallback.
 try:
     from gui.aslainMenu import g_modsSettingsApi, templates  # type: ignore
@@ -21,6 +23,7 @@ MOD_VERSION = "2.1"
 mod_linkage = "inq_calculator_calculator"
 modDataVersion = 14
 _PREVIEW_REFRESHING = False
+_PREVIEW_TIMER = None
 
 TRANSLATIONS = {
     "en": {
@@ -167,6 +170,13 @@ def _preview_settings():
     return values
 
 
+def _font_size(value):
+    try:
+        return max(10, min(30, int(round(float(value)))))
+    except (TypeError, ValueError, OverflowError):
+        return 16
+
+
 def _preview_label(settings):
     # Keep the HTML layout at an identical height for every toggle state.
     # Empty/NBSP lines were collapsed by Aslain and moved the settings below.
@@ -195,10 +205,7 @@ def _preview_label(settings):
     while len(rows) < 6:
         rows.append(u'\u3000')
 
-    try:
-        font_size = max(12, min(20, int(settings.get('armor_label_font_size', 16)) - 1))
-    except (TypeError, ValueError):
-        font_size = 15
+    font_size = _font_size(settings.get('armor_label_font_size', 16))
 
     color = 'A970FF' if settings.get('colorblind', False) else '6BF40D'
     markup = (
@@ -209,7 +216,7 @@ def _preview_label(settings):
 
 
 def _on_live_settings(*args, **kwargs):
-    global _PREVIEW_REFRESHING
+    global _PREVIEW_TIMER
     if not _ASLAIN_MENU or _PREVIEW_REFRESHING:
         return
     if not hasattr(g_modsSettingsApi, 'reloadModTemplate'):
@@ -223,6 +230,22 @@ def _on_live_settings(*args, **kwargs):
             break
     if pending is None:
         return
+    # Rebuilding controls during a drag can reset the slider under the mouse.
+    _cancel_preview()
+    values = dict(pending)
+    _PREVIEW_TIMER = BigWorld.callback(0.25, lambda: _refresh_preview(values))
+
+
+def _cancel_preview():
+    global _PREVIEW_TIMER
+    if _PREVIEW_TIMER is not None:
+        BigWorld.cancelCallback(_PREVIEW_TIMER)
+        _PREVIEW_TIMER = None
+
+
+def _refresh_preview(pending):
+    global _PREVIEW_REFRESHING, _PREVIEW_TIMER
+    _PREVIEW_TIMER = None
     try:
         _PREVIEW_REFRESHING = True
         g_modsSettingsApi.reloadModTemplate(mod_linkage, _template(pending))
@@ -235,6 +258,7 @@ def _on_live_settings(*args, **kwargs):
 def _template(preview_settings=None):
     t = _texts()
     cfg = get_config()
+    current = preview_settings or {}
     template = {
         "modDisplayName": t["title"],
         # No settingsVersion: Aslain migrates matching saved control values.
@@ -242,26 +266,26 @@ def _template(preview_settings=None):
         "column1": [
             templates.createLabel(t["display"]),
             templates.createLabel(t["display_note"]),
-            templates.createCheckbox(t["armor"], "armor_label_enabled", ArmorLabelSettings.ENABLED, tooltip=t["armor_tip"]),
-            templates.createCheckbox(t["armor_first"], "armor_first", bool(cfg.get("armor_first", False)), tooltip=t["armor_first_tip"]),
-            templates.createCheckbox(t["chance"], "pen_label_enabled", PenLabelSettings.ENABLED, tooltip=t["chance_tip"]),
+            templates.createCheckbox(t["armor"], "armor_label_enabled", current.get("armor_label_enabled", ArmorLabelSettings.ENABLED), tooltip=t["armor_tip"]),
+            templates.createCheckbox(t["armor_first"], "armor_first", current.get("armor_first", bool(cfg.get("armor_first", False))), tooltip=t["armor_first_tip"]),
+            templates.createCheckbox(t["chance"], "pen_label_enabled", current.get("pen_label_enabled", PenLabelSettings.ENABLED), tooltip=t["chance_tip"]),
             _section_divider(),
             templates.createLabel(t["extra"]),
-            templates.createCheckbox(t["angle"], "angle_label_enabled", AngleLabelSettings.ENABLED, tooltip=t["angle_tip"]),
-            templates.createCheckbox(t["separate_pen"], "eff_pen_label_enabled", EffPenLabelSettings.ENABLED, tooltip=t["separate_pen_tip"]),
-            templates.createCheckbox(t["kill"], "kill_label_enabled", KillLabelSettings.ENABLED, tooltip=t["kill_tip"]),
-            templates.createCheckbox(t["gun"], "gun_label_enabled", GunLabelSettings.ENABLED, tooltip=t["gun_tip"]),
+            templates.createCheckbox(t["angle"], "angle_label_enabled", current.get("angle_label_enabled", AngleLabelSettings.ENABLED), tooltip=t["angle_tip"]),
+            templates.createCheckbox(t["separate_pen"], "eff_pen_label_enabled", current.get("eff_pen_label_enabled", EffPenLabelSettings.ENABLED), tooltip=t["separate_pen_tip"]),
+            templates.createCheckbox(t["kill"], "kill_label_enabled", current.get("kill_label_enabled", KillLabelSettings.ENABLED), tooltip=t["kill_tip"]),
+            templates.createCheckbox(t["gun"], "gun_label_enabled", current.get("gun_label_enabled", GunLabelSettings.ENABLED), tooltip=t["gun_tip"]),
             _section_divider(),
             templates.createLabel(t["accessibility"]),
-            templates.createCheckbox(t["colorblind"], "colorblind", bool(cfg.get("colorblind", False)), tooltip=t["colorblind_tip"]),
+            templates.createCheckbox(t["colorblind"], "colorblind", current.get("colorblind", bool(cfg.get("colorblind", False))), tooltip=t["colorblind_tip"]),
         ],
         "column2": [
             templates.createLabel(t["position"]),
             templates.createLabel(t["position_note"]),
-            templates.createSlider(t["size"], "armor_label_font_size", ArmorLabelSettings.FONT_SIZE, 10, 30, 1, tooltip=t["size_tip"]),
-            templates.createSlider(t["x"], "armor_label_x_offset", ArmorLabelSettings.X_OFFSET, -300, 300, 1, tooltip=t["x_tip"]),
-            templates.createSlider(t["y"], "armor_label_y_offset", ArmorLabelSettings.Y_OFFSET, -300, 300, 1, tooltip=t["y_tip"]),
-            templates.createSlider(t["angle_from"], "angle_label_display_threshold", AngleLabelSettings.DISPLAY_THRESHOLD, 0, 90, 1, tooltip=t["angle_from_tip"]),
+            templates.createSlider(t["size"], "armor_label_font_size", _font_size(current.get("armor_label_font_size", ArmorLabelSettings.FONT_SIZE)), 10, 30, 1, tooltip=t["size_tip"]),
+            templates.createSlider(t["x"], "armor_label_x_offset", current.get("armor_label_x_offset", ArmorLabelSettings.X_OFFSET), -300, 300, 1, tooltip=t["x_tip"]),
+            templates.createSlider(t["y"], "armor_label_y_offset", current.get("armor_label_y_offset", ArmorLabelSettings.Y_OFFSET), -300, 300, 1, tooltip=t["y_tip"]),
+            templates.createSlider(t["angle_from"], "angle_label_display_threshold", current.get("angle_label_display_threshold", AngleLabelSettings.DISPLAY_THRESHOLD), 0, 90, 1, tooltip=t["angle_from_tip"]),
         ],
     }
     if _ASLAIN_MENU:
@@ -282,6 +306,9 @@ def _template(preview_settings=None):
 def _apply(settings):
     if not settings:
         return
+    _cancel_preview()
+    settings = dict(settings)
+    settings['armor_label_font_size'] = _font_size(settings.get('armor_label_font_size', ArmorLabelSettings.FONT_SIZE))
     save_flat_config(settings)
     ArmorLabelSettings.ENABLED = settings.get("armor_label_enabled", ArmorLabelSettings.ENABLED)
     PenLabelSettings.ENABLED = settings.get("pen_label_enabled", PenLabelSettings.ENABLED)
