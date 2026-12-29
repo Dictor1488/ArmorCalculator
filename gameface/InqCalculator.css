@@ -45,6 +45,7 @@ html, body {
   white-space: nowrap;
   text-align: center;
   font-family: Warhelios, sans-serif;
-  font-weight: normal;
+  font-weight: bold;
+  text-stroke: 0.045em #000000;
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
 }
