@@ -25,7 +25,6 @@ mod_linkage = "inq_calculator_calculator"
 modDataVersion = 14
 _PREVIEW_REFRESHING = False
 _PREVIEW_TIMER = None
-_LAST_LIVE_SIZE = None
 
 TRANSLATIONS = {
     "en": {
@@ -211,7 +210,7 @@ def _preview_label(settings):
 
 
 def _on_live_settings(*args, **kwargs):
-    global _PREVIEW_TIMER, _LAST_LIVE_SIZE
+    global _PREVIEW_TIMER
     if not _ASLAIN_MENU or _PREVIEW_REFRESHING:
         return
     if not hasattr(g_modsSettingsApi, 'reloadModTemplate'):
@@ -228,11 +227,6 @@ def _on_live_settings(*args, **kwargs):
     # Rebuilding controls during a drag can reset the slider under the mouse.
     _cancel_preview()
     values = dict(pending)
-    if 'armor_label_font_size' in values:
-        size = _font_size(values['armor_label_font_size'])
-        if size != _LAST_LIVE_SIZE:
-            print('[INQ Calculator] font live=%d mouseDown=%s' % (size, BigWorld.isKeyDown(Keys.KEY_LEFTMOUSE)))
-            _LAST_LIVE_SIZE = size
     _PREVIEW_TIMER = BigWorld.callback(0.12, lambda: _refresh_preview(values))
 
 
@@ -334,8 +328,6 @@ def _on_settings_save(linkage, settings):
     if not _is_our_linkage(linkage):
         return
     _apply(settings)
-    if settings and 'armor_label_font_size' in settings:
-        print('[INQ Calculator] font saved=%d' % ArmorLabelSettings.FONT_SIZE)
 
 
 def _register_settings():
