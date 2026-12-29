@@ -44,8 +44,10 @@ html, body {
   width: 220px;
   white-space: nowrap;
   text-align: center;
-  font-family: Warhelios, sans-serif;
-  font-weight: normal;
+  font-family: PFDINMax, Warhelios, sans-serif;
+  font-weight: 500;
+  transform-origin: 50% 50%;
+  transform: scale(1.2, 1);
 }
 .armor-outline, .armor-value {
   position: absolute;

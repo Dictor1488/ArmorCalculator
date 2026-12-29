@@ -97,7 +97,6 @@
   function createRow() {
     var text = document.createElement('div');
     text.className = 'armor-row';
-    // Keep the black edge independent of the small increase in glyph weight.
     var outline = document.createElement('div');
     var face = document.createElement('div');
     outline.className = 'armor-outline';
@@ -122,7 +121,6 @@
     }
     if (row.color !== color) {
       row.face.style.color = color;
-      row.face.style.setProperty('text-stroke', '0.014em ' + color);
       row.color = color;
     }
     if (row.value !== value) {

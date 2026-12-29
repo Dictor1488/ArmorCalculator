@@ -205,7 +205,7 @@ def _preview_label(settings):
     color = 'A970FF' if settings.get('colorblind', False) else '6BF40D'
     markup = (
         u'<font color="#9AA8B7" size="11"><b>INQ CALCULATOR • HUD</b></font><br><br>'
-        u'<p align="center"><font face="Warhelios" color="#%s" size="%d">%s</font></p>'
+        u'<p align="center"><font face="PFDINMax" color="#%s" size="%d">%s</font></p>'
     ) % (color, font_size, u'<br>'.join(rows))
     return templates.createLabel(markup, useHTML=True)
 
