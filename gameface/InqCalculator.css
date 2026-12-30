@@ -46,6 +46,7 @@ html, body {
   text-align: center;
   font-family: PFDINMax, Warhelios, sans-serif;
   font-weight: 500;
+  letter-spacing: 0.04em;
   transform-origin: 50% 50%;
   transform: scale(1.2, 1);
 }
@@ -59,5 +60,5 @@ html, body {
 .armor-outline {
   color: #000000;
   text-stroke: 0.055em #000000;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 0 3px #000000;
 }
