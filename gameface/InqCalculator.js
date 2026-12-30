@@ -96,22 +96,33 @@
     return rows;
   }
 
-  function createRow() {
+  function createRow(index) {
     var text = document.createElement('div');
     text.className = 'armor-row';
+    var backdrop = null;
+    if (index === 0) {
+      backdrop = document.createElement('div');
+      backdrop.style.position = 'absolute';
+      backdrop.style.top = '1px';
+      backdrop.style.bottom = '1px';
+      backdrop.style.backgroundColor = 'rgba(0, 0, 0, 0.58)';
+      backdrop.style.borderRadius = '3px';
+      backdrop.style.display = 'none';
+      text.appendChild(backdrop);
+    }
     var outline = document.createElement('div');
     var face = document.createElement('div');
     outline.className = 'armor-outline';
     face.className = 'armor-value';
     text.appendChild(outline);
     text.appendChild(face);
-    return { node: text, outline: outline, face: face, value: null, color: null, fontSize: null };
+    return { node: text, backdrop: backdrop, armor: false, outline: outline, face: face, value: null, color: null, fontSize: null };
   }
 
-  function updateRow(index, value, y, fontSize, color) {
+  function updateRow(index, value, y, fontSize, color, armor) {
     var row = textRows[index];
     if (!row) {
-      row = createRow();
+      row = createRow(index);
       textRows.push(row);
     }
     // Each slot has a fixed line index, so only font size changes its position.
@@ -124,6 +135,18 @@
     if (row.color !== color) {
       row.face.style.color = color;
       row.color = color;
+    }
+    if (row.armor !== armor || (armor && row.value !== value)) {
+      row.armor = armor;
+      row.backdrop.style.display = armor && value ? 'block' : 'none';
+      if (armor && value) {
+        // Allow for the compressed digits and side padding without measuring layout.
+        var width = Math.min(9, 0.8 + value.replace(/\s/g, '').length * 0.45 +
+          (value.match(/\s/g) || []).length * 0.22);
+        row.backdrop.style.width = width + 'em';
+        row.backdrop.style.left = '50%';
+        row.backdrop.style.marginLeft = (-width / 2) + 'em';
+      }
     }
     if (row.value !== value) {
       row.outline.textContent = value;
@@ -155,7 +178,7 @@
 
     var color = data.color || '#ffffff';
     for (var i = 0; i < rows.length; i++) {
-      updateRow(i, rows[i], 2 + i * rowHeight, fontSize, color);
+      updateRow(i, rows[i], 2 + i * rowHeight, fontSize, color, i === 0 && data.armorEnabled === true);
     }
   }
 
