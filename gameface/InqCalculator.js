@@ -85,7 +85,9 @@
   function enabledRows(data) {
     var rows = [];
     if (!data) return rows;
-    if (data.armorEnabled === true) rows.push(String(data.armorText || ''));
+    if (data.armorEnabled === true) {
+      rows.push(String(data.armorText || '').replace(/(\d)\s*\/\s*(\d)/g, '$1 / $2'));
+    }
     if (data.chanceEnabled === true) rows.push(String(data.chanceText || ''));
     if (data.angleEnabled === true) rows.push(String(data.angleText || ''));
     if (data.effPenEnabled === true) rows.push(String(data.effPenText || ''));
