@@ -58,6 +58,6 @@ html, body {
 }
 .armor-outline {
   color: #000000;
-  text-stroke: 0.045em #000000;
+  text-stroke: 0.055em #000000;
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
 }
